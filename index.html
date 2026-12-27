@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>World capitals quiz</title>
+<meta name="claude:search" content="A map game for learning the capital cities of 195 countries. Pick a continent or the whole world, then Learn by clicking countries to reveal the capital, languages, facts and a photo link, Practice by typing capitals for a score, or go Ultra and name both an unlabelled country and its capital. Starts on a world map with each continent in its own bright colour. Geography quiz, map quiz, flashcards.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Gabarito:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--land:light-dark(#f6e8c8,#b9ab8a);--seen:light-dark(#ffb400,#ffb400);--ok:#35a567;--miss:#e4513b;--okT:light-dark(#0a4a28,#7fdca6);--missT:light-dark(#8a1508,#ff9f8f)}
+:root,:root[data-set=world]{--sea:light-dark(#1763a6,#0b2c4b);--line:light-dark(#1763a6,#0b2c4b);--far:light-dark(#4488c2,#1b4a73);--panel:light-dark(#ffffff,#14191f);--ink:light-dark(#101a24,#eaf1f7);--btn:light-dark(#101a24,#9fd0f7);--field:light-dark(#eef4f9,#0b0f13);--onbtn:light-dark(#fff,#101a24)}
+:root[data-set=africa]{--sea:light-dark(#0b6480,#072e3d);--line:light-dark(#0b6480,#072e3d);--far:light-dark(#2b7b93,#123f4f);--panel:light-dark(#ffc63d,#2a2210);--ink:light-dark(#1d1a10,#fbefd2);--btn:light-dark(#1d1a10,#ffc63d);--field:light-dark(#ffffff,#17130a);--onbtn:light-dark(#fff,#1d1a10)}
+:root[data-set=europe]{--sea:light-dark(#3d3480,#1b1740);--line:light-dark(#3d3480,#1b1740);--far:light-dark(#5a519c,#2d285c);--panel:light-dark(#ffb3c4,#2b1720);--ink:light-dark(#22101a,#ffe6ec);--btn:light-dark(#22101a,#ffb3c4);--field:light-dark(#ffffff,#180b11);--onbtn:light-dark(#fff,#22101a)}
+:root[data-set=asia]{--sea:light-dark(#34506e,#15263a);--line:light-dark(#34506e,#15263a);--far:light-dark(#54708e,#24394f);--panel:light-dark(#d2c3fa,#1e1830);--ink:light-dark(#181028,#ece5ff);--btn:light-dark(#181028,#d2c3fa);--field:light-dark(#ffffff,#110c1e);--onbtn:light-dark(#fff,#181028)}
+:root[data-set=namerica]{--sea:light-dark(#17445c,#0a2230);--line:light-dark(#17445c,#0a2230);--far:light-dark(#356881,#173a4c);--panel:light-dark(#a5e6cb,#10261f);--ink:light-dark(#0d201a,#dff7ed);--btn:light-dark(#0d201a,#a5e6cb);--field:light-dark(#ffffff,#081712);--onbtn:light-dark(#fff,#0d201a)}
+:root[data-set=samerica]{--sea:light-dark(#1b4488,#0b1f42);--line:light-dark(#1b4488,#0b1f42);--far:light-dark(#3a62a3,#1a3462);--panel:light-dark(#93d3f5,#12222e);--ink:light-dark(#0f1d2b,#e2f2fc);--btn:light-dark(#0f1d2b,#93d3f5);--field:light-dark(#ffffff,#0a151d);--onbtn:light-dark(#fff,#0f1d2b)}
+:root[data-set=oceania]{--sea:light-dark(#0b7f88,#063a40);--line:light-dark(#0b7f88,#063a40);--far:light-dark(#3f9ca3,#145058);--panel:light-dark(#ffb68a,#2b1a10);--ink:light-dark(#25130a,#ffeadd);--btn:light-dark(#25130a,#ffb68a);--field:light-dark(#ffffff,#180e07);--onbtn:light-dark(#fff,#25130a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--panel);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Gabarito,Figtree,sans-serif;line-height:1.05;margin:0;font-weight:700}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:2px solid var(--btn);background:none;border-radius:10px;padding:6px 14px;font-weight:600;cursor:pointer}
+button.go{background:var(--btn);color:var(--onbtn)}button:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:3px solid #2b8cff;outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(290px,1fr);height:100%}
+#sea{background:var(--sea);position:relative;overflow:hidden}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+#map .c{fill:var(--land);stroke:var(--line);stroke-width:1.2;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .15s}
+#map .c:hover{fill:#fffaf0}
+#map .c.out{opacity:.35;pointer-events:none}
+#map .c.seen{fill:var(--seen)}#map .c.ok{fill:var(--ok)}#map .c.miss{fill:var(--miss)}
+#map .c.sel{stroke:#fff;stroke-width:3.5}
+#map circle.c{fill:#fff;fill-opacity:.55;stroke:#1d1a10;stroke-width:1.6}#map circle.c.seen,#map circle.c.ok,#map circle.c.miss{fill-opacity:.8}
+#map .c.sel:not(.seen):not(.ok):not(.miss){fill:#fff;stroke:#1d1a10}
+#labels .ring{fill:none;stroke:#fff}
+#labels text{font:600 1em Figtree,sans-serif;fill:#1d1a10;stroke:#fff;stroke-width:.28em;paint-order:stroke;stroke-linejoin:round;pointer-events:none}
+#labels circle{fill:#1d1a10;stroke:#fff;pointer-events:none}
+#panel{padding:22px clamp(16px,2.4vw,32px) 20px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+h1{font-size:32px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr)}
+.tabs button{border-radius:0;padding-inline:4px}.tabs button:first-child{border-radius:10px 0 0 10px}.tabs button:last-child{border-radius:0 10px 10px 0}.tabs button+button{border-left:0}
+[aria-pressed=true]{background:var(--btn);color:var(--onbtn)}
+#regions{display:flex;flex-wrap:wrap;gap:6px}#regions button{padding:4px 11px;font-size:15px;border-width:1.5px}
+#score{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}#score .big{font-size:34px}
+#bar{height:10px;border-radius:5px;overflow:hidden;display:flex;background:color-mix(in srgb,var(--ink) 18%,transparent)}
+#bar i{background:var(--ok)}#bar i+i{background:var(--miss)}
+#country{font-size:clamp(28px,3vw,40px);overflow-wrap:break-word}
+#capital{font-size:24px;margin-top:6px}
+#note{margin:6px 0 0}#note:empty{display:none}
+#lang{margin:8px 0 0}#lang:empty{display:none}
+#facts p{margin:8px 0 0;padding-left:16px;position:relative}#facts p::before{content:'';position:absolute;left:2px;top:.6em;width:6px;height:6px;border-radius:50%;background:currentColor}
+#photos{display:inline-block;padding:10px 0;color:inherit;font-weight:600}
+form{display:grid;gap:10px}form input.good{border-color:var(--ok)!important;box-shadow:inset 0 0 0 1px var(--ok)}form input.bad{border-color:var(--miss)!important;box-shadow:inset 0 0 0 1px var(--miss)}
+#answer,#cname{width:100%;min-height:50px;border:2px solid var(--btn);border-radius:10px;background:var(--field);padding:8px 14px;font-size:18px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1 1 auto}
+#say{margin:0;font-weight:600;min-height:3em}#say.ok{color:var(--okT)}#say.miss{color:var(--missT)}
+ul{list-style:none;margin:0;padding:0}li{padding:5px 0;border-top:1px solid color-mix(in srgb,var(--ink) 25%,transparent);display:flex;justify-content:space-between;gap:12px}li b{text-align:right}
+.foot{margin-top:auto;padding-top:8px;font-size:13px}
+@media(max-width:640px){html,body{height:auto}main{display:flex;flex-direction:column;height:auto}#panel{overflow:visible;display:contents}
+#panel>*{margin:0 16px}#panel>h1{margin-top:16px}main{gap:12px;padding-bottom:20px}#sea{order:1;aspect-ratio:1/1.02}#panel>.after{order:2}h1{font-size:28px}#say{min-height:0}#regions{flex-wrap:nowrap;overflow-x:auto}#regions button{flex:none}}
+#back{min-height:36px;padding:2px 12px;font-size:15px;border-width:1.5px;align-self:flex-start}
+#sets{display:grid;gap:8px}#sets button{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 14px;border:0;background:var(--c);color:#14191f;font-size:17px}
+#sets span{flex:1}#sets b{font-weight:600;font-size:15px}#sets button:first-child{background:var(--btn);color:var(--onbtn);min-height:60px;font-size:20px}
+#map.home .c{fill:var(--c);cursor:pointer}#map.home .c:hover{filter:none;fill:var(--c)}#map.home g:hover>.c{fill:#fff}
+@media(max-width:640px){#panel>#back{margin-top:16px;margin-right:auto}}
+</style>
+<main>
+<section id="sea" aria-label="Map"><svg id="map" preserveAspectRatio="xMidYMid meet"><defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="var(--far)"/><path d="M0 0V7" stroke="var(--land)" stroke-width="3"/></pattern></defs><path id="other" fill="var(--far)"/><path id="ws" fill="url(#hatch)"><title>Not in the quiz</title></path><g id="lands"></g><g id="labels"></g></svg></section>
+<section id="panel">
+<button id="back" hidden>Change map</button>
+<h1 id="title">World capitals</h1>
+<div id="sets"></div>
+<div class="tabs" hidden><button id="tLearn">Learn</button><button id="tPractice">Practice</button><button id="tUltra">Ultra</button></div>
+<div id="regions" role="group" aria-label="Part of the map" hidden></div>
+<div id="score" hidden><span class="big" id="num"></span><span id="sub"></span></div>
+<div id="bar" hidden><i></i><i></i></div>
+<div id="card" hidden><h2 id="country"></h2><div id="capital" class="big"></div><p id="note"></p><p id="lang"></p><div id="facts"></div><a id="photos" target="_blank" rel="noopener">See photos</a></div>
+<form id="form" hidden><input id="cname" aria-label="Country" placeholder="Type the country" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false"><input id="answer" aria-label="Capital city" placeholder="Type the capital" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false">
+<div class="row" id="acts"><button class="go" id="check">Check</button><button type="button" id="giveup">Give up</button></div></form>
+<button class="go" id="next" hidden>Next country</button>
+<p id="say" aria-live="polite" hidden></p>
+<div id="tools" class="row after"></div>
+<ul id="list" class="after"></ul>
+<p class="foot after" id="foot" style="margin-bottom:0">Pick a continent or the whole world, here or on the map.</p>
+</section></main>
+<script src="data/countries.js"></script>
+<script src="data/map-world.js"></script>
+<script src="data/map-africa.js"></script>
+<script src="data/map-europe.js"></script>
+<script src="data/map-asia.js"></script>
+<script src="data/map-namerica.js"></script>
+<script src="data/map-samerica.js"></script>
+<script src="data/map-oceania.js"></script>
+<script>
+{
+const TINT={"world": "#ffffff", "africa": "#ffc63d", "europe": "#ffb3c4", "asia": "#d2c3fa", "namerica": "#a5e6cb", "samerica": "#93d3f5", "oceania": "#ffb68a"};
+const typing='Accents don’t matter, and a one-letter slip in a longer name still counts. ';
+// regs: parts of a map you can zoom to and play alone. foot: small print.
+const SETS={
+ world:{t:'Whole world',foot:typing+'Use the buttons to zoom to a continent, which makes small countries easier to click. Striped areas aren’t in the quiz. Some borders are disputed. Israel is drawn with the West Bank and Gaza, which the UN regards as occupied Palestinian territory.'},
+ africa:{t:'Africa',regs:{N:'North',W:'West',C:'Central',E:'East',S:'Southern'},foot:'54 UN member states. '+typing+'The striped area is Western Sahara, whose status is disputed.'},
+ europe:{t:'Europe',regs:{N:'North',W:'West',E:'East',S:'South',B:'Balkans'},foot:'44 UN member states plus Vatican City. '+typing+'The striped area is Kosovo, whose status is disputed. Zoom to a region to reach the smallest countries.'},
+ asia:{t:'Asia',regs:{W:'West',L:'Levant',C:'Central',S:'South',E:'East',T:'Southeast'},foot:'46 UN member states plus Taiwan, which isn’t a UN member. Cyprus and Russia are under Europe. '+typing+'Some borders are disputed, such as Kashmir. Israel is drawn here with the West Bank and Gaza, which the UN regards as occupied Palestinian territory.'},
+ namerica:{t:'North America',regs:{N:'North',C:'Central',I:'Caribbean',L:'Small islands'},foot:'The 23 UN member states, including Central America and the Caribbean. '+typing+'The striped areas are Greenland (part of Denmark’s kingdom) and Puerto Rico (a US territory). Small islands zooms in on the eastern Caribbean.'},
+ samerica:{t:'South America',foot:'The 12 independent countries. '+typing+'The striped area is French Guiana, which is part of France.'},
+ oceania:{t:'Oceania',foot:'The 14 UN member states. '+typing+'The striped areas are New Caledonia (France) and Guam (US), which are territories. Circles mark the small island countries.'}};
+const KEYS=Object.keys(SETS),CONT=KEYS.slice(1);
+const $=i=>document.getElementById(i),by=Object.fromEntries(C.map(c=>[c.id,c]));
+// The world quiz keeps its own scores; continents share one store because their countries never overlap.
+let S={v:1,set:null,mode:'learn',reg:'A',view:'world',seen:[],score:{},wrong:{},cur:null,order:[],shown:false,copy:false};
+const U=()=>S.mode==='ultra',W=()=>S.set==='world';
+const slot=(o,m,w)=>o[(w?'w-':'c-')+m]??={};
+const Q=()=>slot(S.score,S.mode,W()),X=()=>slot(S.wrong,S.mode,W());
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’'`.]/g,'').replace(/[^a-z]+/g,' ').trim();
+const tight=s=>s.replace(/ /g,'');
+function slip(a,b){ // one insert, delete, swap or change
+  if(a===b)return true;if(Math.abs(a.length-b.length)>1)return false;
+  let i=0;while(i<a.length&&a[i]===b[i])i++;
+  const x=a.slice(i),y=b.slice(i);
+  return x.slice(1)===y.slice(1)||x===y.slice(1)||x.slice(1)===y||(x[0]===y[1]&&x[1]===y[0]&&x.slice(2)===y.slice(2));
+}
+const cities=c=>[c.c,...c.alt].map(norm),lands=c=>[c.n,...(ALSO[c.id]||[])].map(norm);
+const has=(list,g)=>list.some(n=>tight(n)===tight(g));
+function judge(c,raw,names){
+  const g=norm(raw),k=g.replace(/^the /,'');
+  if(has(names(c),g)||has(names(c),k))return 'ok';
+  if(C.some(o=>o!==c&&has(names(o),k)))return 'no';
+  return names(c).some(n=>n.length>=6&&slip(n,k))?'close':'no';
+}
+const view=()=>!S.set?'world':W()?S.view:S.set,M=()=>MAPS[view()],geo=c=>M().g[c.id];
+const pool=()=>C.filter(c=>W()||(c.set===S.set&&(S.reg==='A'||c.r===S.reg)));
+const onMap=()=>pool().filter(geo);
+const left=()=>pool().filter(c=>!Q()[c.id]);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const small=c=>{const b=geo(c).b;return Math.max(b[2]-b[0],b[3]-b[1])<(view()==='world'?14:42)};
+const isle=c=>ISLES.includes(c.id);
+const mid=c=>{const g=geo(c);return isle(c)?[g.x,g.y]:[(g.b[0]+g.b[2])/2,(g.b[1]+g.b[3])/2]};
+const fine=matchMedia('(pointer:fine)').matches;
+let msg='',tone='',drawn='';
+function save(){try{localStorage.setItem('world-capitals',JSON.stringify(S))}catch{}}
+
+function draw(){ // the outlines for the current map, then the frame
+  const k=view(),m=M(),tag=k+(S.set?'':'-home');
+  if(drawn!==tag){
+    drawn=tag;$('other').setAttribute('d',m.other);$('ws').setAttribute('d',m.ws);$('map').setAttribute('class',S.set?'':'home');
+    const shape=c=>`<path class="c" data-id="${c.id}" d="${m.g[c.id].d}"/>`,ring=c=>`<circle class="c" data-id="${c.id}" cx="${m.g[c.id].x}" cy="${m.g[c.id].y}" r="5"/>`;
+    const list=C.filter(c=>m.g[c.id]);
+    $('lands').innerHTML=S.set?list.map(shape).join('')+list.filter(isle).map(ring).join(''):CONT.map(s=>`<g data-s="${s}" style="--c:${TINT[s]}"><title>${SETS[s].t}</title>${list.filter(c=>c.set===s).map(shape).join('')}</g>`).join('');
+  }
+  let v=m.vb;
+  if(S.set&&!W()&&S.reg!=='A'){const p=pool(),f=(i,fn)=>fn(...p.map(c=>{const g=geo(c);return isle(c)?[g.x-20,g.y-20,g.x+20,g.y+20][i]:g.b[i]}));
+    const x=f(0,Math.min)-25,y=f(1,Math.min)-25;v=[x,y,f(2,Math.max)+25-x,f(3,Math.max)+25-y]}
+  $('map').setAttribute('viewBox',v.join(' '));
+}
+function labels(){
+  const m=$('map').getScreenCTM();if(!m||!m.a)return;
+  const u=1/m.a,R=view()==='world'?3.5:view()==='namerica'&&(W()||S.reg==='A')?4.5:9;
+  document.querySelectorAll('#lands circle').forEach(e=>e.setAttribute('r',R*u));
+  if(!S.set){$('labels').innerHTML='';return}
+  const fs=(innerWidth<641?12:14)*u,vis=onMap(),on=S.mode==='learn'?S.seen.slice().reverse():Object.keys(Q());
+  const ids=[...new Set([...(on.includes(S.cur)?[S.cur]:[]),...on])].filter(i=>vis.includes(by[i]));
+  const r=$('sea').getBoundingClientRect(),X0=(r.left-m.e)*u,X1=(r.right-m.e)*u,Y0=(r.top-m.f)*u,Y1=(r.bottom-m.f)*u,boxes=[];let h='';
+  const dot=view()==='world'?2:3.2;
+  for(const i of ids){const c=geo(by[i]);h+=`<circle cx="${c.x}" cy="${c.y}" r="${dot*u}" stroke-width="${dot*.4*u}"/>`}
+  for(const i of ids){const c=geo(by[i]),t=by[i].c,w=t.length*fs*.56,g=7*u;
+    for(const [x,y] of [[c.x+g,c.y-fs/2],[c.x-g-w,c.y-fs/2],[c.x-w/2,c.y-g-fs],[c.x-w/2,c.y+g],[c.x+g/3,c.y-g-fs],[c.x+g/3,c.y+g],[c.x-w-g/3,c.y-g-fs],[c.x-w-g/3,c.y+g]]){
+      const b=[x,y,x+w,y+fs];
+      if(b[0]<X0+4*u||b[2]>X1-4*u||b[1]<Y0||b[3]>Y1||boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]))continue;
+      boxes.push(b);h+=`<text x="${x}" y="${y+fs*.82}" style="font-size:${fs}px">${t}</text>`;break}
+  }
+  const s=by[S.cur];const sz=s&&geo(s)?Math.max(geo(s).b[2]-geo(s).b[0],geo(s).b[3]-geo(s).b[1]):0;
+  if(sz&&sz<32*u&&(!isle(s)||view()==='world')){const q=mid(s);h+=`<circle class="ring" cx="${q[0]}" cy="${q[1]}" r="${Math.max(sz*.75,14*u)}" stroke-width="${3*u}"/>`}
+  $('labels').innerHTML=h;
+}
+const tally=(p,q)=>p.filter(c=>q[c.id]==='ok').length;
+function home(){
+  $('title').textContent='World capitals';$('foot').textContent='Pick a continent or the whole world, here or on the map. The numbers are your Practice score so far.';
+  $('sets').innerHTML=KEYS.map(k=>{const p=C.filter(c=>k==='world'||c.set===k);return `<button data-s="${k}" style="--c:${TINT[k]}"><span>${SETS[k].t}</span><b>${tally(p,slot(S.score,'practice',k==='world'))} / ${p.length}</b></button>`}).join('');
+}
+function paint(){
+  const H=!S.set;document.documentElement.dataset.set=S.set||'world';
+  $('sea').setAttribute('aria-label','Map of '+(H||W()?'the world':SETS[S.set].t));
+  $('back').hidden=H;$('sets').hidden=!H;for(const e of [document.querySelector('.tabs'),$('score'),$('bar'),$('card'),$('tools'),$('list')])e.hidden=H;
+  draw();
+  if(H){for(const i of ['regions','form','next','say'])$(i).hidden=true;home();labels();save();return}
+  const L=S.mode==='learn',p=pool(),c=by[S.cur],n=p.length,q=Q(),ok=tally(p,q),miss=p.filter(o=>q[o.id]==='miss').length,seen=p.filter(o=>S.seen.includes(o.id)).length;
+  const done=!L&&ok+miss===n&&!S.shown,show=c&&(L?S.seen.includes(S.cur):S.shown||q[S.cur]),cp=!L&&!done&&S.copy;
+  const inP=new Set(p.map(o=>o.id));
+  document.querySelectorAll('#lands .c').forEach(e=>{const i=e.dataset.id;e.setAttribute('class','c'+(inP.has(i)?'':' out')+(L?(S.seen.includes(i)?' seen':''):(q[i]?' '+q[i]:''))+(i===S.cur&&!done?' sel':''))});
+  $('title').textContent=SETS[S.set].t;$('foot').textContent=SETS[S.set].foot;
+  $('tLearn').setAttribute('aria-pressed',L);$('tPractice').setAttribute('aria-pressed',S.mode==='practice');$('tUltra').setAttribute('aria-pressed',U());
+  const chips=W()?KEYS.map(k=>[k,k==='world'?'World':SETS[k].t,k===S.view]):SETS[S.set].regs?[['A','All',S.reg==='A'],...Object.entries(SETS[S.set].regs).map(([k,v])=>[k,v,k===S.reg])]:[];
+  const at=$('regions').scrollLeft;$('regions').hidden=!chips.length;$('regions').innerHTML=chips.map(([k,v,o])=>`<button data-r="${k}" aria-pressed="${o}">${v}</button>`).join('');$('regions').scrollLeft=at;
+  const first=p.filter(o=>q[o.id]==='ok'&&!X()[o.id]).length;
+  $('num').textContent=(L?seen:ok)+' / '+n;
+  $('sub').textContent=L?'revealed':`correct${ok?`, ${first} first try`:''}${miss?`, ${miss} missed`:''}`;
+  $('bar').children[0].style.width=(L?seen:ok)/n*100+'%';$('bar').children[1].style.width=(L?0:miss)/n*100+'%';
+  $('country').textContent=done?(ok===n?'You got every one.':`You scored ${Math.round(ok/n*100)}%`):c?(U()&&!show?'Which country is this?':c.n):'Click any country';
+  $('capital').textContent=!done&&show?c.c:'';
+  $('note').textContent=done?(miss?'Go again on just the ones you missed until the whole map is green.':'The whole map is green.'):show?c.note:c?'':U()?'Then type its name and its capital.':'Its capital appears here and on the map.';
+  const more=!done&&show;
+  $('lang').innerHTML=more?`<b>${/[,;]/.test(c.lang)?'Languages':'Language'}:</b> ${c.lang}`:'';
+  $('facts').innerHTML=more?c.facts.map(f=>`<p>${f}</p>`).join(''):'';
+  $('photos').hidden=!more;if(more){$('photos').textContent=`See photos of ${c.c}`;$('photos').href='https://www.google.com/search?tbm=isch&q='+encodeURIComponent(c.c===c.n?c.c+' city':c.c+' '+c.n)}
+  $('form').hidden=L||done||!c||(!!show&&!cp);$('cname').hidden=!U();$('acts').hidden=cp;
+  $('next').hidden=L||done||!show;$('next').disabled=cp&&!copied();
+  $('answer').placeholder=cp?(U()?'Type out the capital':'Type it out to continue'):'Type the capital';$('cname').placeholder=cp?'Type out the country':'Type the country';
+  $('say').textContent=msg;$('say').className=tone;$('say').hidden=L;
+  $('tools').innerHTML=L?'<button data-a="all">Reveal all</button><button data-a="hide">Hide all</button>':done?(miss?`<button class="go" data-a="retry">Retry ${miss} missed</button>`:'')+'<button data-a="restart">Start over</button>':'<button data-a="end">Give up on the rest</button><button data-a="restart">Start over</button>';
+  const rows=L?S.seen.slice().reverse().filter(i=>inP.has(i)).map(i=>by[i]):p.filter(o=>q[o.id]==='miss');
+  $('list').innerHTML=rows.map(o=>`<li><span>${o.n}</span><b>${o.c}</b></li>`).join('');
+  labels();save();
+}
+const copied=()=>judge(by[S.cur],$('answer').value,cities)==='ok'&&(!U()||judge(by[S.cur],$('cname').value,lands)==='ok');
+const firstBox=()=>$(U()?'cname':'answer');
+function marks(a,b){$('cname').className=a||'';$('answer').className=b||''}
+function pick(){ // Practice: next unanswered in shuffled order. Ultra: you choose on the map.
+  const l=left();S.shown=S.copy=false;
+  if(!l.length){S.cur=null;S.view='world';return}
+  if(U()){S.cur=null;return}
+  const o=S.order,at=o.indexOf(S.cur),ids=new Set(l.map(c=>c.id));
+  for(let k=1;k<=o.length;k++){const i=o[(at+k+o.length)%o.length];if(ids.has(i)){S.cur=i;S.view=by[i].set;return}}
+}
+function focus(){$('answer').value=$('cname').value='';marks();if(fine&&!$('form').hidden)firstBox().focus({preventScroll:true})}
+function say(t,k){msg=t;tone=k||''}
+function reset(){S.cur=null;S.shown=S.copy=false;say('');if(S.set&&S.mode!=='learn')pick()}
+function open(k){S.set=k;S.reg='A';S.view='world';reset();paint();focus();$('panel').scrollTop=0;if(innerWidth<641)scrollTo(0,0)}
+function mode(m){if(S.mode===m)return;S.mode=m;if(m!=='practice')S.view='world';reset();paint();focus()}
+function tap(i){
+  const c=by[i];if(!c||!pool().includes(c))return;
+  if(S.mode==='learn'){S.cur=i;S.seen=S.seen.filter(x=>x!==i);S.seen.push(i);paint();return}
+  if(S.copy){if(i!==S.cur){say(`Type out ${U()?by[S.cur].n+' and ':''}${by[S.cur].c} first.`,'miss');paint();firstBox().focus({preventScroll:true})}return}
+  if(i!==S.cur)say('');
+  S.cur=i;S.shown=!!Q()[i];paint();focus();
+  if(U()&&innerWidth<641)$('card').scrollIntoView({block:'start'});
+}
+$('map').addEventListener('click',e=>{
+  if(!S.set){const g=e.target.closest('[data-s]');if(g)open(g.dataset.s);return}
+  let i=e.target.dataset?.id;
+  const m=$('map').getScreenCTM(),d=c=>{const q=mid(c);return Math.hypot(q[0]*m.a+m.e-e.clientX,q[1]*m.d+m.f-e.clientY)};
+  if(!i||!small(by[i])||isle(by[i])){const s=onMap().filter(small).map(c=>[d(c),c.id]).sort((a,b)=>a[0]-b[0])[0];if(s&&s[0]<(i?(view()==='world'?4:7):24))i=s[1]}
+  if(i)tap(i);
+});
+$('sets').onclick=e=>{const b=e.target.closest('button');if(b)open(b.dataset.s)};
+$('back').onclick=()=>{S.set=null;S.cur=null;S.shown=S.copy=false;say('');paint()};
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();const c=by[S.cur],v=$('answer').value,nv=$('cname').value;if(!c)return;
+  if(U()&&!norm(nv)){$('cname').focus();return}
+  if(!norm(v)){$('answer').focus();return}
+  if(S.copy){if(copied())$('next').click();else{say(`Not quite. Copy it exactly: ${U()?c.n+', ':''}${c.c}.`,'miss');paint();$('answer').select()}return}
+  const j=judge(c,v,cities),k=U()?judge(c,nv,lands):'ok',g=norm(v);
+  if(j==='no'||k==='no'){
+    X()[c.id]=(X()[c.id]||0)+1;
+    const o=C.find(x=>x!==c&&has(cities(x),g)),why=j==='no'?(Object.hasOwn(TRAP,g)?TRAP[g]:o?`That’s the capital of ${o.n}.`:''):'';
+    if(U())say(k==='no'&&j==='no'?'Neither one is right. Try again or give up.':k==='no'?'The capital is right, but not the country.':why+' The country is right, but not the capital.','miss');
+    else say(why?why+' Try again.':'Not quite. Try again or give up.','miss');
+    paint();if(U())marks(k==='no'?'bad':'good',j==='no'?'bad':'good');(k==='no'?$('cname'):$('answer')).select();return;
+  }
+  Q()[c.id]='ok';
+  if(U())say(`Correct${k==='close'||j==='close'?', but check the spelling':''}: ${c.n}, ${c.c}. Click another country.`,'ok');
+  else say(j==='close'?`Correct, but it’s spelled ${c.c} (${c.n}).`:g!==norm(c.c)&&c.note?`Correct for ${c.n}. ${c.note}`:`Correct: ${c.c}, ${c.n}.`,'ok');
+  pick();paint();focus();
+});
+for(const f of ['answer','cname'])$(f).addEventListener('input',()=>{$(f).className='';if(S.copy)$('next').disabled=!copied()});
+$('giveup').onclick=()=>{Q()[S.cur]='miss';X()[S.cur]=(X()[S.cur]||0)+1;S.shown=S.copy=true;say('');$('answer').value=$('cname').value='';marks();paint();firstBox().focus({preventScroll:true})};
+$('next').onclick=()=>{say('');pick();paint();focus()};
+$('tLearn').onclick=()=>mode('learn');$('tPractice').onclick=()=>mode('practice');$('tUltra').onclick=()=>mode('ultra');
+$('regions').onclick=e=>{const r=e.target.dataset.r;if(!r)return;
+  if(W()){S.view=r;paint();return} // zoom only: the quiz still covers the whole world
+  S.reg=r;reset();paint();focus()};
+$('tools').onclick=e=>{const a=e.target.dataset.a,p=pool();if(!a)return;
+  if(a==='all')p.forEach(c=>S.seen.includes(c.id)||S.seen.push(c.id));
+  if(a==='hide'){S.seen=S.seen.filter(i=>!p.includes(by[i]));S.cur=null}
+  if(a==='end'){left().forEach(c=>{Q()[c.id]='miss';X()[c.id]=(X()[c.id]||0)+1});S.shown=S.copy=false;S.cur=null;S.view='world'}
+  if(a==='retry'||a==='restart'){p.forEach(c=>{if(a==='restart'||Q()[c.id]==='miss')delete Q()[c.id];if(a==='restart')delete X()[c.id]});shuffle(S.order);S.cur=null;pick()}
+  say('');paint();focus()};
+function start(d){
+  let s=d;if(!s?.score)try{s=JSON.parse(localStorage.getItem('world-capitals'))}catch{}
+  if(s?.score)S={...S,...s};
+  if(S.order.length!==C.length)S.order=shuffle(C.map(c=>c.id));
+  if(S.cur&&!by[S.cur]){S.cur=null;S.copy=S.shown=false}
+  if(S.set&&!SETS[S.set])S.set=null;
+  if(S.set&&S.mode==='practice'&&!S.cur)pick();
+  paint();const ro=new ResizeObserver(labels);ro.observe($('sea'));
+}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
